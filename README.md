@@ -41,3 +41,20 @@ npm run dev        # ואז לפתוח http://localhost:3000
 - מובייל: אותו סרט, כשהכרטיסיות והכפתורים מסתדרים לפי גודל המסך
 - למי שהגדיר במכשיר "הפחתת תנועה": במקום סרט שרץ עם הגלילה מוצגות תמונות רגילות עם הטקסטים
 - הטופס מציג הודעת תודה בלבד, ואינו שולח מידע לשום מקום
+
+## Reel (Remotion)
+
+תיקיית `reel/` מכילה סרטון Reel אנכי (1080×1920) שנבנה עם [Remotion](https://remotion.dev) מהקלטת מסך של האתר.
+המוזיקה נוצרת מאפס בקוד (`reel/tools/music.py`), ללא זכויות יוצרים.
+
+```bash
+cd reel && npm install
+# שימו הקלטה בשם public/screencast.mp4, ואז:
+python3 tools/music.py   # יוצר public/music.wav (אפשר להמיר ל-mp3)
+npm run studio           # תצוגה מקדימה
+npm run render           # out/web-in-2026.mp4
+```
+
+## License
+
+MIT
