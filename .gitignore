@@ -1,0 +1,10 @@
+node_modules
+.next
+out
+*.tsbuildinfo
+.env*
+.DS_Store
+gemini_generated_video_*.mp4
+reel/node_modules
+reel/out
+reel/public/screencast.*
