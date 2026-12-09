@@ -8,3 +8,4 @@ gemini_generated_video_*.mp4
 reel/node_modules
 reel/out
 reel/public/screencast.*
+.claude/
