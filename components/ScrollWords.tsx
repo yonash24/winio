@@ -23,7 +23,7 @@ export default function ScrollWords({ text, className = "" }: { text: string; cl
       );
     }, el);
     return () => ctx.revert();
-  }, [reduced]);
+  }, [reduced, text]);
   return (
     <p ref={ref} className={className}>
       {text.split(" ").map((w, i) => (

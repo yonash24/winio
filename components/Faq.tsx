@@ -1,25 +1,26 @@
 "use client";
 import { useState } from "react";
-import { faq } from "@/content";
+import { useContent } from "@/lib/i18n";
 import Reveal from "./Reveal";
 import Panel from "./Panel";
 
 export default function Faq() {
+  const { faq, faqSection } = useContent();
   const [open, setOpen] = useState<number | null>(0);
   return (
     <section id="faq" className="scroll-mt-4 px-4 py-12 md:px-10 md:py-20">
      <Panel>
       <div className="mx-auto max-w-3xl">
         <Reveal className="mb-14 text-center">
-          <p className="mb-4 text-sm tracking-[0.3em] text-wine">שאלות ותשובות</p>
-          <h2 className="font-serif text-5xl font-medium md:text-6xl">לפני שמגיעים</h2>
+          <p className="mb-4 text-sm tracking-[0.3em] text-wine ltr:uppercase">{faqSection.eyebrow}</p>
+          <h2 className="font-serif text-5xl font-medium md:text-6xl">{faqSection.title}</h2>
           <span className="mx-auto mt-6 block h-px w-16 bg-wine" />
         </Reveal>
         <div className="divide-y divide-wine/15 border-y border-wine/15">
           {faq.map((f, i) => {
             const isOpen = open === i;
             return (
-              <Reveal key={f.q} delay={i * 80}>
+              <Reveal key={i} delay={i * 80}>
                 <button
                   onClick={() => setOpen(isOpen ? null : i)}
                   aria-expanded={isOpen}

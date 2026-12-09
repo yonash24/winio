@@ -1,9 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useInView } from "@/lib/useInView";
+import { useLang } from "@/lib/i18n";
 
 // מספר שסופר מ-0 עד הערך כשמגיעים אליו.
 export default function CountUp({ value, plain = false }: { value: number; plain?: boolean }) {
+  const { lang } = useLang();
   const [ref, shown] = useInView<HTMLSpanElement>(0.5);
   const [n, setN] = useState(0);
   useEffect(() => {
@@ -23,6 +25,6 @@ export default function CountUp({ value, plain = false }: { value: number; plain
     return () => cancelAnimationFrame(raf);
   }, [shown, value]);
   return (
-    <span ref={ref}>{plain ? n : n.toLocaleString("he-IL")}</span>
+    <span ref={ref}>{plain ? n : n.toLocaleString(lang === "he" ? "he-IL" : "en-US")}</span>
   );
 }

@@ -1,11 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
-import { testimonials } from "@/content";
+import { useContent } from "@/lib/i18n";
 import { Star } from "./icons";
 import Reveal from "./Reveal";
 import Panel from "./Panel";
 
 export default function Testimonials() {
+  const { testimonials, testimonialsSection: ts, ui } = useContent();
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const n = testimonials.length;
@@ -20,16 +21,16 @@ export default function Testimonials() {
     <section className="px-4 py-12 md:px-10 md:py-20">
      <Panel tone="wine" className="relative overflow-hidden">
       <p aria-hidden className="pointer-events-none absolute start-6 top-0 select-none font-serif text-[16rem] leading-none text-white/10">
-        ”
+        {ui.quoteMark}
       </p>
       <div className="relative mx-auto max-w-3xl text-center" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
         <Reveal>
-          <p className="mb-10 text-sm tracking-[0.3em] text-white/70">מה אומרים האורחים</p>
+          <p className="mb-10 text-sm tracking-[0.3em] text-white/70 ltr:uppercase">{ts.eyebrow}</p>
         </Reveal>
         <div className="grid">
           {testimonials.map((t, k) => (
             <figure
-              key={t.who}
+              key={k}
               className={`col-start-1 row-start-1 transition-all duration-700 ${
                 k === i ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0"
               }`}
@@ -45,21 +46,21 @@ export default function Testimonials() {
           ))}
         </div>
         <div className="mt-12 flex items-center justify-center gap-6">
-          <button className={arrow} aria-label="הקודם" onClick={() => setI((i + n - 1) % n)}>
-            →
+          <button className={arrow} aria-label={ts.prev} onClick={() => setI((i + n - 1) % n)}>
+            {ui.prev}
           </button>
           <div className="flex gap-2">
-            {testimonials.map((t, k) => (
+            {testimonials.map((_, k) => (
               <button
-                key={t.who}
-                aria-label={`המלצה ${k + 1}`}
+                key={k}
+                aria-label={`${ts.item} ${k + 1}`}
                 onClick={() => setI(k)}
                 className={`h-2 rounded-full transition-all duration-500 ${k === i ? "w-8 bg-white" : "w-2 bg-white/35"}`}
               />
             ))}
           </div>
-          <button className={arrow} aria-label="הבא" onClick={() => setI((i + 1) % n)}>
-            ←
+          <button className={arrow} aria-label={ts.next} onClick={() => setI((i + 1) % n)}>
+            {ui.next}
           </button>
         </div>
       </div>

@@ -5,3 +5,11 @@
 html { background: #0b0909; color: #faf7f2; }
 body { font-family: var(--font-heebo), sans-serif; margin: 0; -webkit-font-smoothing: antialiased; }
 ::selection { background: #8a1c33; color: #fff; }
+
+/* באנגלית: הכותרות בגופן הסריף הלטיני האלגנטי (Cormorant) במקום הגופן העברי */
+html[lang="en"] { --font-serif: var(--font-display); }
+
+/* החלפת שפה: "חיתוך לשחור" קצר, כמו בסרט */
+/* (רק opacity: filter/transform על main היו שוברים את הרקע הקבוע של הסרט) */
+main { transition: opacity 0.45s ease; }
+html.lang-fading main { opacity: 0; transition-duration: 0.3s; }

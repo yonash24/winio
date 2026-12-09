@@ -10,6 +10,7 @@ import { film } from "@/scenes.config";
 import AfterFilm from "./AfterFilm";
 import Header from "./Header";
 import { ScrollTrigger } from "@/lib/gsap";
+import { LangProvider } from "@/lib/i18n";
 
 export default function Experience() {
   const reduced = useReducedMotion();
@@ -43,7 +44,7 @@ export default function Experience() {
   }, [ready]);
 
   return (
-    <>
+    <LangProvider>
       <Loader progress={progress} done={ready} />
       {ready && (
         <main>
@@ -61,6 +62,6 @@ export default function Experience() {
           </div>
         </main>
       )}
-    </>
+    </LangProvider>
   );
 }

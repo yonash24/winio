@@ -3,17 +3,18 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import { film, hint, captions, cards, buttons } from "@/scenes.config";
+import { film, hint, captions, cards, buttons, type T } from "@/scenes.config";
+import { useLang } from "@/lib/i18n";
 import { setLenis, scrollToTarget } from "@/lib/scroll";
 import { GlassCard, PillButton } from "./Glass";
 
 gsap.registerPlugin(ScrollTrigger);
 
 type Item =
-  | { kind: "hint"; from: number; to: number; text: string }
-  | { kind: "caption"; from: number; to: number; text: string; sub?: string; eyebrow?: string }
-  | { kind: "card"; from: number; to: number; label: string; value: string }
-  | { kind: "button"; from: number; to: number; label: string; target: string; primary?: boolean };
+  | { kind: "hint"; from: number; to: number; text: T }
+  | { kind: "caption"; from: number; to: number; text: T; sub?: T; eyebrow?: T }
+  | { kind: "card"; from: number; to: number; label: T; value: T }
+  | { kind: "button"; from: number; to: number; label: T; target: string; primary?: boolean };
 
 const items: Item[] = [
   { kind: "hint", ...hint },
@@ -32,6 +33,8 @@ export default function CinemaScroll({ frames }: { frames: HTMLImageElement[] })
   const bar = useRef<HTMLDivElement>(null);
   const dim = useRef<HTMLDivElement>(null);
   const vignette = useRef<HTMLDivElement>(null);
+  const relayout = useRef<() => void>(() => {});
+  const { lang } = useLang();
 
   useEffect(() => {
     const cv = canvas.current!;
@@ -68,6 +71,8 @@ export default function CinemaScroll({ frames }: { frames: HTMLImageElement[] })
     };
 
     const updateLayers = (screen: number) => {
+      // הכרטיסיות נכנסות מהצד של תחילת השורה: מימין בעברית, משמאל באנגלית
+      const side = document.documentElement.dir === "ltr" ? -1 : 1;
       items.forEach((it, i) => {
         const el = layers.current[i];
         if (!el) return;
@@ -80,7 +85,7 @@ export default function CinemaScroll({ frames }: { frames: HTMLImageElement[] })
           el.style.transform = `translateY(${(1 - e) * 32}px)`;
           el.style.filter = o >= 1 ? "none" : `blur(${(1 - e) * 12}px)`;
         } else if (it.kind === "card") {
-          el.style.transform = `translateX(${(1 - e) * 48}px)`;
+          el.style.transform = `translateX(${side * (1 - e) * 48}px)`;
         } else if (it.kind === "button") {
           el.style.transform = `translateY(${(1 - e) * 24}px) scale(${0.94 + 0.06 * e})`;
         }
@@ -120,6 +125,7 @@ export default function CinemaScroll({ frames }: { frames: HTMLImageElement[] })
     });
     target = current = st.progress;
     updateLayers(st.progress * total);
+    relayout.current = () => updateLayers(st.progress * total);
 
     return () => {
       st.kill();
@@ -130,6 +136,9 @@ export default function CinemaScroll({ frames }: { frames: HTMLImageElement[] })
       setLenis(null);
     };
   }, [frames]);
+
+  // אחרי החלפת שפה: הכרטיסיות צריכות לבוא מהצד השני
+  useEffect(() => relayout.current(), [lang]);
 
   return (
     <>
@@ -147,7 +156,7 @@ export default function CinemaScroll({ frames }: { frames: HTMLImageElement[] })
       <div className="sticky top-0 h-svh w-full overflow-hidden">
         {/* פס התקדמות דק של הסרט */}
         <div className="absolute inset-x-0 top-0 z-10 h-[2px] bg-white/10">
-          <div ref={bar} className="h-full origin-right scale-x-0 bg-gradient-to-l from-rose to-wine" />
+          <div ref={bar} className="h-full origin-right scale-x-0 bg-gradient-to-l from-rose to-wine ltr:origin-left ltr:bg-gradient-to-r" />
         </div>
 
         {items.map((it, i) => {
@@ -158,8 +167,8 @@ export default function CinemaScroll({ frames }: { frames: HTMLImageElement[] })
             case "hint":
               return (
                 <div key={i} className="pointer-events-none absolute inset-x-0 bottom-8 flex justify-center">
-                  <div ref={setRef} className="flex flex-col items-center gap-3 text-xs tracking-[0.35em] text-white/85">
-                    {it.text}
+                  <div ref={setRef} className="flex flex-col items-center gap-3 text-xs tracking-[0.35em] text-white/85 ltr:uppercase">
+                    {it.text[lang]}
                     <span className="relative h-12 w-px overflow-hidden bg-white/25">
                       <span className="absolute inset-x-0 top-0 h-5 animate-drop bg-white" />
                     </span>
@@ -167,14 +176,14 @@ export default function CinemaScroll({ frames }: { frames: HTMLImageElement[] })
                 </div>
               );
             case "caption": {
-              const brand = it.text === "WINIO";
+              const brand = it.text.en === "WINIO";
               return (
                 <div key={i} className="pointer-events-none absolute inset-0 flex items-center justify-center px-6">
                   <div ref={setRef} className="text-center [text-shadow:0_4px_40px_rgba(0,0,0,0.65)]">
                     {it.eyebrow && (
-                      <p className="mb-5 flex items-center justify-center gap-4 text-xs tracking-[0.25em] text-white/85 md:text-sm">
+                      <p className="mb-5 flex items-center justify-center gap-4 text-xs tracking-[0.25em] text-white/85 ltr:uppercase md:text-sm">
                         <span className="h-px w-8 bg-rose md:w-12" />
-                        {it.eyebrow}
+                        {it.eyebrow[lang]}
                         <span className="h-px w-8 bg-rose md:w-12" />
                       </p>
                     )}
@@ -185,10 +194,10 @@ export default function CinemaScroll({ frames }: { frames: HTMLImageElement[] })
                           : "font-serif text-4xl font-medium leading-[1.15] text-white md:text-7xl"
                       }
                     >
-                      {it.text}
+                      {it.text[lang]}
                     </p>
                     {it.sub && (
-                      <p className="mt-6 text-lg font-light tracking-[0.15em] text-white/90 md:text-2xl">{it.sub}</p>
+                      <p className="mt-6 text-lg font-light tracking-[0.15em] text-white/90 md:text-2xl">{it.sub[lang]}</p>
                     )}
                   </div>
                 </div>
@@ -198,7 +207,7 @@ export default function CinemaScroll({ frames }: { frames: HTMLImageElement[] })
               return (
                 <div key={i} className="pointer-events-none absolute start-4 top-20 md:start-10 md:top-28">
                   <div ref={setRef}>
-                    <GlassCard label={it.label} value={it.value} />
+                    <GlassCard label={it.label[lang]} value={it.value[lang]} />
                   </div>
                 </div>
               );
@@ -207,7 +216,7 @@ export default function CinemaScroll({ frames }: { frames: HTMLImageElement[] })
                 <div key={i} className="pointer-events-none absolute inset-x-0 bottom-[10vh] flex justify-center">
                   <div ref={setRef}>
                     <PillButton primary={it.primary} onClick={() => scrollToTarget(it.target)}>
-                      {it.label}
+                      {it.label[lang]}
                     </PillButton>
                   </div>
                 </div>

@@ -13,9 +13,15 @@ export const metadata: Metadata = {
   description: "הזמינו סיור וטעימה בכרם WINIO",
 };
 
+const langBoot = `try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("winio-lang"),l=q==="en"||q==="he"?q:s;if(l==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr"}}catch(e){}`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="he" dir="rtl" className={`${heebo.variable} ${serif.variable} ${display.variable}`}>
+    <html lang="he" dir="rtl" suppressHydrationWarning className={`${heebo.variable} ${serif.variable} ${display.variable}`}>
+      <head>
+        {/* קובע שפה וכיוון עוד לפני שהדף מצויר, כדי שלא יהיה "קפיצה" מעברית לאנגלית */}
+        <script dangerouslySetInnerHTML={{ __html: langBoot }} />
+      </head>
       <body>{children}</body>
     </html>
   );

@@ -1,7 +1,9 @@
-import { marquee } from "@/content";
+"use client";
+import { useContent } from "@/lib/i18n";
 
 // פס טקסט שנע ברצף, באדום יין.
 export default function Marquee() {
+  const { marquee } = useContent();
   const row = [...marquee, ...marquee];
   return (
     <div dir="ltr" className="overflow-hidden bg-wine/85 py-5 text-white backdrop-blur-xl">
