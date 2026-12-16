@@ -9,3 +9,4 @@ reel/node_modules
 reel/out
 reel/public/screencast.*
 .claude/
+.vercel
