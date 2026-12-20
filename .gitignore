@@ -10,3 +10,5 @@ reel/out
 reel/public/screencast.*
 .claude/
 .vercel
+assets/raw-images/
+assets/video/*.mp4
