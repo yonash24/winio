@@ -4,20 +4,21 @@ export function frameUrl(index: number): string {
   return film.framePath.replace("%04d", String(index + 1).padStart(4, "0"));
 }
 
-// טוען את כל הפריימים מראש ומדווח התקדמות (0 עד 1).
-export function preloadFrames(onProgress: (p: number) => void): Promise<HTMLImageElement[]> {
+// מתחיל לטעון את כל הפריימים ומחזיר מיד את המערך (התמונות מתמלאות ברקע) ומדווח התקדמות (0 עד 1).
+// הפריים האחרון נטען ראשון: ההצפה צריכה אותו.
+export function startFrames(onProgress: (p: number) => void): HTMLImageElement[] {
   let done = 0;
-  const load = (i: number) =>
-    new Promise<HTMLImageElement>((resolve) => {
-      const img = new Image();
-      const finish = () => {
-        done += 1;
-        onProgress(done / film.frameCount);
-        resolve(img);
-      };
-      img.onload = finish;
-      img.onerror = finish;
-      img.src = frameUrl(i);
-    });
-  return Promise.all(Array.from({ length: film.frameCount }, (_, i) => load(i)));
+  const imgs = Array.from({ length: film.frameCount }, () => new Image());
+  const order = [film.frameCount - 1, ...Array.from({ length: film.frameCount - 1 }, (_, i) => i)];
+  for (const i of order) {
+    const img = imgs[i];
+    const finish = () => {
+      done += 1;
+      onProgress(done / film.frameCount);
+    };
+    img.onload = finish;
+    img.onerror = finish;
+    img.src = frameUrl(i);
+  }
+  return imgs;
 }

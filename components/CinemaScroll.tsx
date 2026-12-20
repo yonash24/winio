@@ -7,6 +7,7 @@ import { film, hint, captions, cards, buttons, type T } from "@/scenes.config";
 import { useLang } from "@/lib/i18n";
 import { setLenis, scrollToTarget } from "@/lib/scroll";
 import { GlassCard, PillButton } from "./Glass";
+import { wine } from "@/lib/wine";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -95,11 +96,14 @@ export default function CinemaScroll({ frames }: { frames: HTMLImageElement[] })
     };
 
     const render = () => {
-      // אחרי שהסרט נגמר: הרקע מוחשך מעט באדום יין כדי שהפאנלים יהיו קריאים
+      // אחרי שהסרט נגמר: #pour. ההצפה (WineFlood) מציירת את אותו פריים ומעליו את היין,
+      // והוויניטה של הסרט נעלמת. בלי WebGL: מעבר רך לגרנט, והגלים הסטטיים ב-CSS.
       const vh = window.innerHeight;
-      const extra = clamp((window.scrollY - total * vh * 0.97) / (vh * 0.9), 0, 1);
-      if (dim.current) dim.current.style.opacity = String(0.55 * extra);
-      if (vignette.current) vignette.current.style.opacity = String(1 - extra);
+      const pr = pourEl?.getBoundingClientRect();
+      const P = pr ? clamp((vh - pr.top) / pr.height, 0, 1) : 0;
+      if (!wine.live) wine.pour = P;
+      if (vignette.current) vignette.current.style.opacity = String(1 - clamp((P - 0.3) / 0.4, 0, 1));
+      if (dim.current) dim.current.style.opacity = wine.live ? "0" : String(0.9 * clamp((P - 0.15) / 0.75, 0, 1));
       current += (target - current) * 0.2;
       if (Math.abs(target - current) < 0.0004) current = target;
       const idx = Math.round(current * last);
@@ -109,6 +113,8 @@ export default function CinemaScroll({ frames }: { frames: HTMLImageElement[] })
       }
     };
 
+    let pourEl = document.getElementById("pour");
+    const findPour = setInterval(() => (pourEl = document.getElementById("pour")), 1000);
     resize();
     window.addEventListener("resize", resize);
     gsap.ticker.add(render);
@@ -129,6 +135,7 @@ export default function CinemaScroll({ frames }: { frames: HTMLImageElement[] })
 
     return () => {
       st.kill();
+      clearInterval(findPour);
       gsap.ticker.remove(render);
       gsap.ticker.remove(tick);
       window.removeEventListener("resize", resize);
@@ -145,11 +152,14 @@ export default function CinemaScroll({ frames }: { frames: HTMLImageElement[] })
       {/* רקע קבוע: הסרט נשאר מאחורי כל הדף, ובסופו נעצר על הכוס */}
       <div className="pointer-events-none fixed inset-0 z-0 bg-ink">
         <canvas ref={canvas} className="absolute inset-0 h-full w-full" />
+      </div>
+      {/* מעל ה-WebGL (z-1) ומתחת לתוכן: הוויניטה של הסרט */}
+      <div className="pointer-events-none fixed inset-0 z-[2]">
         <div ref={vignette} className="absolute inset-0">
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_35%,rgba(0,0,0,0.6)_100%)]" />
           <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/5 to-black/60" />
         </div>
-        <div ref={dim} className="absolute inset-0 bg-wine-deep opacity-0" />
+        <div ref={dim} className="absolute inset-0 bg-gradient-to-b from-ink/80 via-garnet/90 to-garnet opacity-0" />
       </div>
 
     <div ref={wrap} style={{ height: `${(film.totalScreens + 1) * 100}svh` }} className="relative z-10">

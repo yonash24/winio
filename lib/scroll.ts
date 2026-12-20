@@ -4,6 +4,7 @@ let lenis: Lenis | null = null;
 export const setLenis = (l: Lenis | null) => {
   lenis = l;
 };
+export const getLenis = () => lenis;
 
 export function scrollToTarget(selector: string) {
   const el = document.querySelector<HTMLElement>(selector);

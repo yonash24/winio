@@ -1,16 +1,17 @@
 "use client";
 import { useEffect, useState } from "react";
-import { preloadFrames } from "@/lib/frames";
+import { startFrames, frameUrl } from "@/lib/frames";
 import { useReducedMotion } from "@/lib/useReducedMotion";
+import { film } from "@/scenes.config";
+import { ScrollTrigger } from "@/lib/gsap";
+import { LangProvider } from "@/lib/i18n";
 import Loader from "./Loader";
 import CinemaScroll from "./CinemaScroll";
 import ReducedFilm from "./ReducedFilm";
-import { frameUrl } from "@/lib/frames";
-import { film } from "@/scenes.config";
 import AfterFilm from "./AfterFilm";
 import Header from "./Header";
-import { ScrollTrigger } from "@/lib/gsap";
-import { LangProvider } from "@/lib/i18n";
+import WineFlood from "./WineFlood";
+import MobileBar from "./MobileBar";
 
 export default function Experience() {
   const reduced = useReducedMotion();
@@ -23,7 +24,12 @@ export default function Experience() {
     let cancelled = false;
     history.scrollRestoration = "manual";
     window.scrollTo(0, 0);
-    preloadFrames(setProgress).then((f) => !cancelled && setFrames(f));
+    // הגלילה נפתחת כש-70% מהפריימים נטענו; השאר ממשיכים ברקע
+    const imgs = startFrames((p) => {
+      if (cancelled) return;
+      setProgress(p);
+      if (p >= 0.7) setFrames(imgs);
+    });
     return () => {
       cancelled = true;
     };
@@ -36,7 +42,6 @@ export default function Experience() {
     };
   }, [ready]);
 
-  // אחרי שהכול נטען: חישוב מחדש של נקודות הגלילה (בגלל הגדלים של האזורים החדשים)
   useEffect(() => {
     if (!ready) return;
     const t = setTimeout(() => ScrollTrigger.refresh(), 600);
@@ -50,16 +55,17 @@ export default function Experience() {
         <main>
           <Header />
           {reduced ? <ReducedFilm /> : <CinemaScroll frames={frames!} />}
+          {!reduced && frames && <WineFlood frame={frames[frames.length - 1]} />}
           {reduced && (
             <div className="pointer-events-none fixed inset-0 z-0 bg-ink">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={frameUrl(film.frameCount - 1)} alt="" className="h-full w-full object-cover" />
-              <div className="absolute inset-0 bg-wine-deep/55" />
+              <img src={frameUrl(film.frameCount - 1)} alt="" className="h-full w-full object-cover opacity-30 blur-md" />
             </div>
           )}
           <div className="relative z-10">
-            <AfterFilm />
+            <AfterFilm reduced={reduced} />
           </div>
+          <MobileBar />
         </main>
       )}
     </LangProvider>

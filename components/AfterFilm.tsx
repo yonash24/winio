@@ -1,67 +1,35 @@
 "use client";
 import { useState } from "react";
-import { useContent } from "@/lib/i18n";
-import { scrollToTop } from "@/lib/scroll";
-import Reveal from "./Reveal";
-import Panel from "./Panel";
-import Marquee from "./Marquee";
-import ScrollWords from "./ScrollWords";
-import CountUp from "./CountUp";
-import ParallaxBand from "./ParallaxBand";
+import Pour from "./Pour";
+import Story from "./Story";
+import Vineyard from "./Vineyard";
 import Process from "./Process";
-import Wines from "./Wines";
+import Taste from "./Taste";
+import Cellar from "./Cellar";
+import Gifts from "./Gifts";
 import Tours from "./Tours";
-import Testimonials from "./Testimonials";
-import Faq from "./Faq";
+import Guests from "./Guests";
+import Visit from "./Visit";
 import Booking from "./Booking";
+import Footer from "./Footer";
 
-export default function AfterFilm() {
-  const { story, stats, band, ui } = useContent();
+// כל מה שאחרי הסרט. לכל סקשן data-wine עם מפלס היין שלו (ההצפה קוראת אותו).
+export default function AfterFilm({ reduced = false }: { reduced?: boolean }) {
   const [pkg, setPkg] = useState("");
   return (
     <div>
-      <Marquee />
-
-      {/* הסיפור: רקע לבן, המילים נדלקות בגלילה */}
-      <section id="story" className="scroll-mt-4 px-4 py-12 md:px-10 md:py-20">
-       <Panel>
-        <div className="mx-auto max-w-4xl">
-          <Reveal>
-            <p className="mb-6 text-sm tracking-[0.3em] text-wine ltr:uppercase">{story.eyebrow}</p>
-          </Reveal>
-          <ScrollWords text={story.text} className="font-serif text-3xl leading-[1.6] md:text-5xl md:leading-[1.5]" />
-        </div>
-        <div className="mx-auto mt-24 grid max-w-5xl grid-cols-2 gap-5 md:grid-cols-4">
-          {stats.map((s, i) => (
-            <Reveal key={i} delay={i * 120}>
-              <div className="rounded-3xl border border-wine/10 bg-white/70 py-8 text-center shadow-[0_25px_60px_-30px_rgba(74,13,26,0.35)]">
-                <p className="font-display text-5xl text-wine md:text-6xl">
-                  <CountUp value={s.value} plain={s.plain} />
-                </p>
-                <p className="mt-2 text-sm text-ink/60">{s.label}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-       </Panel>
-      </section>
-
-      <ParallaxBand eyebrow={band.eyebrow} title={band.title} facts={band.facts} />
-
+      {!reduced && <Pour />}
+      <Story />
+      <Vineyard />
       <Process />
-      <Wines />
+      <Taste />
+      <Cellar />
+      <Gifts />
       <Tours onPick={setPkg} />
-      <Testimonials />
-      <Faq />
+      <Guests />
+      <Visit />
       <Booking pkg={pkg} setPkg={setPkg} />
-
-      <footer className="bg-ink/90 px-6 py-14 text-center text-white">
-        <button onClick={scrollToTop} className="pe-[0.5em] font-display text-3xl tracking-[0.5em]">
-          WINIO
-        </button>
-        <p className="mt-4 text-sm text-white/55">{ui.tagline}</p>
-        <p className="mt-8 text-xs text-white/30">{ui.demoNote}</p>
-      </footer>
+      <Footer />
     </div>
   );
 }
