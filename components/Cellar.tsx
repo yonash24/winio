@@ -41,7 +41,7 @@ export default function Cellar() {
         target.current.y = 0.5;
         setTimeout(() => (target.current.follow = true), 1600);
       }
-    }, { threshold: 0.35 });
+    }, { threshold: 0.12 });
     io.observe(el);
     const bottles = Array.from(el.querySelectorAll<HTMLElement>("[data-bx]"));
     const tick = (now: number) => {

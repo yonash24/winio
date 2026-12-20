@@ -114,7 +114,7 @@ export default function Tours({ onPick }: { onPick: (id: string) => void }) {
   );
 
   return (
-    <section id="tours" data-wine="0.25" className="relative scroll-mt-16 px-5 py-24 md:px-10 md:py-32">
+    <section id="tours" data-wine="0.25" className="relative scroll-mt-16 px-5 pb-24 pt-32 md:px-10 md:pb-32 md:pt-44">
       <WaveBg level={0.25} />
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">

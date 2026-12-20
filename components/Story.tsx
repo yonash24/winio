@@ -30,14 +30,16 @@ export default function Story() {
   const c = ch[i];
 
   return (
-    <section id="story" data-wine="0.38" className="relative scroll-mt-16 px-5 pb-28 pt-24 md:px-10 md:pb-40 md:pt-36">
+    <section id="story" data-wine="edge" data-wine-min="0.07" data-wine-max="0.86"className="relative scroll-mt-16 px-5 pb-28 pt-24 md:px-10 md:pb-40 md:pt-36">
       <WaveBg level={0.45} />
       <div className="mx-auto max-w-5xl">
         <Eyebrow className="mb-8">{story.eyebrow}</Eyebrow>
         <ScrollWords text={story.text} className="font-serif text-3xl font-light leading-[1.55] text-ivory md:text-[3.4rem] md:leading-[1.45]" />
       </div>
 
-      <div className="mx-auto mt-24 grid max-w-6xl items-center gap-12 md:mt-40 md:grid-cols-[1fr_1.1fr] md:gap-20">
+      {/* פני היין נצמדים לקו הזה: הטקסט באוויר, החוגה והתמונה ביין */}
+      <div data-wine-edge aria-hidden className="mt-12 h-0 md:mt-20" />
+      <div className="mx-auto mt-12 grid max-w-6xl items-center gap-12 md:mt-20 md:grid-cols-[1fr_1.1fr] md:gap-20">
         {/* תמונה ישנה באלבום */}
         <figure className="relative mx-auto w-full max-w-md md:order-2">
           <div className="relative rotate-[-1.5deg] bg-ivory p-3 pb-14 shadow-[0_40px_80px_-30px_rgba(0,0,0,0.85)] md:p-4 md:pb-16">

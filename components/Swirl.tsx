@@ -125,11 +125,21 @@ export default forwardRef<SwirlHandle, Props>(function Swirl({ color, aromas, la
       for (let y = BOTTOM; y >= RIM; y -= 4) ctx.lineTo(CX + bowlW(y) - 4, y);
       ctx.closePath();
       ctx.clip();
+      // שכבה דקה של יין שנשארת על הדופן אחרי המערבול, ונעלמת לאט
+      if (s.peak > 30 && s.legs.length) {
+        const top = s.level - s.peak * 0.9;
+        const coat = ctx.createLinearGradient(0, top, 0, s.level);
+        coat.addColorStop(0, `rgba(${r},${g},${b},0)`);
+        coat.addColorStop(0.25, `rgba(${r},${g},${b},0.1)`);
+        coat.addColorStop(1, `rgba(${r},${g},${b},0.2)`);
+        ctx.fillStyle = coat;
+        ctx.fillRect(0, top, W, s.level - top + 2);
+      }
       // רגליים: זולגות על הזכוכית מעל היין
       for (const l of s.legs) {
-        const a = 0.42 * l.life;
+        const a = 0.55 * Math.min(1, l.life * 1.4);
         const grad = ctx.createLinearGradient(0, l.y, 0, l.y + l.len);
-        grad.addColorStop(0, `rgba(${r},${g},${b},0)`);
+        grad.addColorStop(0, `rgba(${r},${g},${b},${a * 0.25})`);
         grad.addColorStop(1, `rgba(${r},${g},${b},${a})`);
         ctx.strokeStyle = grad;
         ctx.lineWidth = l.w;
@@ -138,7 +148,14 @@ export default forwardRef<SwirlHandle, Props>(function Swirl({ color, aromas, la
         ctx.moveTo(l.x, l.y);
         ctx.lineTo(l.x + Math.sin(l.y * 0.07) * 1.5, l.y + l.len);
         ctx.stroke();
-        ctx.fillStyle = `rgba(${r},${g},${b},${a * 1.3})`;
+        // ברק דק לאורך הרגל: הזכוכית רטובה
+        ctx.strokeStyle = `rgba(255,228,205,${a * 0.35})`;
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(l.x - l.w * 0.25, l.y + 4);
+        ctx.lineTo(l.x - l.w * 0.25 + Math.sin(l.y * 0.07) * 1.5, l.y + l.len - 2);
+        ctx.stroke();
+        ctx.fillStyle = `rgba(${r},${g},${b},${Math.min(1, a * 1.3)})`;
         ctx.beginPath();
         ctx.arc(l.x + Math.sin(l.y * 0.07) * 1.5, l.y + l.len, l.w * 0.9, 0, Math.PI * 2);
         ctx.fill();
@@ -217,7 +234,7 @@ export default forwardRef<SwirlHandle, Props>(function Swirl({ color, aromas, la
         const yTop = s.level + s.climb * 0.3 - s.peak * 0.95 + Math.random() * 10;
         const side = Math.random() < 0.5 ? -1 : 1;
         const u = 0.25 + Math.random() * 0.7;
-        s.legs.push({ x: CX + side * u * (bowlW(yTop) - 8), y: yTop, len: 4, v: 6 + Math.random() * 4, life: 1, w: 1.8 + Math.random() * 1.6 });
+        s.legs.push({ x: CX + side * u * (bowlW(yTop) - 8), y: yTop, len: 14 + Math.random() * 18, v: 6 + Math.random() * 4, life: 1, w: 4 + Math.random() * 3 });
       }
       prevClimb = s.climb;
       for (const l of s.legs) {

@@ -18,7 +18,9 @@ export default function CountUp({ value, plain = false }: { value: number; plain
     const t0 = performance.now();
     const step = (t: number) => {
       const p = Math.min((t - t0) / 1800, 1);
-      setN(Math.round(value * (1 - Math.pow(1 - p, 3))));
+      // שנים סופרות משישים שנה קודם (1902 → 1962), כדי שלא יופיעו שנים חסרות היגיון באמצע
+      const from = plain && value > 1800 ? value - 60 : 0;
+      setN(Math.round(from + (value - from) * (1 - Math.pow(1 - p, 3))));
       if (p < 1) raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);

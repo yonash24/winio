@@ -86,7 +86,7 @@ export default function Process() {
   }, [desk]);
 
   const head = (
-    <div className="px-5 md:px-16">
+    <div data-wine-cap className="px-5 md:px-16">
       <Eyebrow className="mb-4">{process.eyebrow}</Eyebrow>
       <h2 className="font-serif text-5xl font-medium text-ivory md:text-7xl">{process.title}</h2>
     </div>
@@ -107,7 +107,7 @@ export default function Process() {
           </span>
         ))}
       </div>
-      <p className="mt-10 text-xs tracking-[0.25em] text-mist/50 ltr:uppercase">{ui.keepScrolling}</p>
+      <p className={`mt-10 text-xs tracking-[0.25em] text-mist/50 transition-opacity duration-500 ltr:uppercase ${step >= 5 ? "opacity-0" : ""}`}>{ui.keepScrolling}</p>
     </div>
   );
 

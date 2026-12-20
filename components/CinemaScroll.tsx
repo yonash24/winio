@@ -33,6 +33,7 @@ export default function CinemaScroll({ frames }: { frames: HTMLImageElement[] })
   const layers = useRef<(HTMLElement | null)[]>([]);
   const bar = useRef<HTMLDivElement>(null);
   const dim = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
   const vignette = useRef<HTMLDivElement>(null);
   const relayout = useRef<() => void>(() => {});
   const { lang } = useLang();
@@ -103,6 +104,12 @@ export default function CinemaScroll({ frames }: { frames: HTMLImageElement[] })
       const P = pr ? clamp((vh - pr.top) / pr.height, 0, 1) : 0;
       if (!wine.live) wine.pour = P;
       if (vignette.current) vignette.current.style.opacity = String(1 - clamp((P - 0.3) / 0.4, 0, 1));
+      // הכיתובים והכפתור האחרון של הסרט נעלמים ברגע שהיין מתחיל לזוז, וחוזרים בגלילה אחורה
+      if (stage.current) {
+        const so = 1 - clamp((P - 0.01) / 0.06, 0, 1);
+        stage.current.style.opacity = String(so);
+        stage.current.style.visibility = so > 0 ? "visible" : "hidden";
+      }
       if (dim.current) dim.current.style.opacity = wine.live ? "0" : String(0.9 * clamp((P - 0.15) / 0.75, 0, 1));
       current += (target - current) * 0.2;
       if (Math.abs(target - current) < 0.0004) current = target;
@@ -163,7 +170,7 @@ export default function CinemaScroll({ frames }: { frames: HTMLImageElement[] })
       </div>
 
     <div ref={wrap} style={{ height: `${(film.totalScreens + 1) * 100}svh` }} className="relative z-10">
-      <div className="sticky top-0 h-svh w-full overflow-hidden">
+      <div ref={stage} className="sticky top-0 h-svh w-full overflow-hidden">
         {/* פס התקדמות דק של הסרט */}
         <div className="absolute inset-x-0 top-0 z-10 h-[2px] bg-white/10">
           <div ref={bar} className="h-full origin-right scale-x-0 bg-gradient-to-l from-rose to-wine ltr:origin-left ltr:bg-gradient-to-r" />

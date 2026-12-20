@@ -5,7 +5,7 @@ import Marquee from "./Marquee";
 // וה-marquee צף על פני השטח בסופה.
 export default function Pour() {
   return (
-    <section id="pour" aria-hidden className="relative h-[130svh] md:h-[160svh]">
+    <section id="pour" aria-hidden className="relative h-[130svh] md:h-[150svh]">
       <div className="sticky top-0 h-svh overflow-hidden">
         <div data-float className="absolute inset-x-0 top-0 will-change-transform">
           <Marquee />

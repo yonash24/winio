@@ -25,14 +25,14 @@ export default function Guests() {
   const [drag, setDrag] = useState<number | null>(null);
   const start = useRef(0);
   const book = useRef<HTMLDivElement>(null);
-  // נייד: עמוד אחד
-  const [m, setM] = useState(0);
+  // נייד: עמוד אחד, מתחילים ישר בביקורת הראשונה (הדירוג כתוב מעל הספר)
+  const [m, setM] = useState(1);
   const [flip, setFlip] = useState(0);
   const touch = useRef(0);
 
   const go = (d: number) => setK((x) => Math.max(0, Math.min(maxK, x + d)));
   const mGo = (d: number) => {
-    const n = Math.max(0, Math.min(pages.length - 2, m + d));
+    const n = Math.max(1, Math.min(pages.length - 2, m + d));
     if (n === m) return;
     setFlip(d);
     setTimeout(() => {
@@ -191,7 +191,7 @@ export default function Guests() {
           </button>
           <span className="min-w-16 text-center font-display text-lg text-mist/70" aria-live="polite">
             <span className="hidden md:inline">{ts.item} {k + 1} / {leaves}</span>
-            <span className="md:hidden">{ts.item} {m + 1} / {pages.length - 1}</span>
+            <span className="md:hidden">{ts.item} {m} / {pages.length - 2}</span>
           </span>
           <button aria-label={ts.next} onClick={() => (window.innerWidth < 768 ? mGo(1) : go(1))} className="flex h-12 w-12 items-center justify-center rounded-full border border-candle/40 text-candle transition hover:bg-candle hover:text-ink">
             {ui.next}

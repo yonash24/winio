@@ -3,6 +3,12 @@
 @tailwind utilities;
 
 html { background: #0b0909; color: #faf7f2; }
+
+/* הסיפור עולה מעל סוף ההצפה, כך שהמילים הראשונות מופיעות כשהמפלס יורד */
+#pour + #story { margin-top: -45svh; }
+@media (min-width: 768px) { #pour + #story { margin-top: -55svh; } }
+/* גרירה על היין, על החוגה ועל הכוס לא צובעת טקסט באדום */
+#pour, #story, #vineyard, #process, #taste, #wines, #gifts, #tours, #guests { -webkit-user-select: none; user-select: none; }
 body { font-family: var(--font-heebo), sans-serif; margin: 0; -webkit-font-smoothing: antialiased; }
 ::selection { background: #8a1c33; color: #fff; }
 :focus-visible { outline: 2px solid #f2b25c; outline-offset: 3px; }
@@ -61,7 +67,7 @@ html.fx-live .wine-static { display: none; }
 /* המרתף לאור נר */
 .cellar { --cx: -15%; --cy: 45%; --r: 1; }
 .cellar-dark {
-  background: rgba(11, 9, 9, 0.92);
+  background: rgba(11, 9, 9, 0.86);
   -webkit-mask-image: radial-gradient(circle at var(--cx) var(--cy), transparent 0, transparent calc(var(--r) * 6vmax), rgba(0,0,0,0.55) calc(var(--r) * 15vmax), #000 calc(var(--r) * 27vmax));
   mask-image: radial-gradient(circle at var(--cx) var(--cy), transparent 0, transparent calc(var(--r) * 6vmax), rgba(0,0,0,0.55) calc(var(--r) * 15vmax), #000 calc(var(--r) * 27vmax));
 }
